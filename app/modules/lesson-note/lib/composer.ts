@@ -27,11 +27,13 @@ export type NoteComposer = {
 
 export function describeComposer(input: NoteComposerInput): NoteComposer {
   const { draft, saved, error, saving } = input;
-  const length = draft.length;
+  // The server trims before it checks the length and stores the body, so
+  // surrounding whitespace is neither a change nor part of the count.
+  const body = draft.trim();
+  const length = body.length;
   const tooLong = length > MAX_NOTE_LENGTH;
-  const blank = draft.trim().length === 0;
-  // Whitespace in an empty editor is not a note the Student could lose.
-  const changed = saved ? draft !== saved.body : !blank;
+  const blank = length === 0;
+  const changed = saved ? body !== saved.body : !blank;
 
   return {
     status: statusOf({ changed, saved, error, saving }),

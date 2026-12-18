@@ -33,6 +33,32 @@ describe("noteComposer", () => {
     expect(composer.canSave).toBe(true);
   });
 
+  it("treats a draft that differs from the saved note only in surrounding whitespace as saved", () => {
+    const composer = noteComposer({
+      draft: `${saved.body}\n`,
+      saved,
+      ...idle,
+    });
+    expect(composer.status).toEqual({
+      kind: "saved",
+      updatedAt: saved.updatedAt,
+    });
+    expect(composer.canSave).toBe(false);
+  });
+
+  it("does not count surrounding whitespace against the limit, as the server trims it", () => {
+    const composer = noteComposer({
+      draft: `${"a".repeat(MAX_NOTE_LENGTH)}\n`,
+      saved: null,
+      ...idle,
+    });
+    expect(composer).toMatchObject({
+      length: MAX_NOTE_LENGTH,
+      tooLong: false,
+      canSave: true,
+    });
+  });
+
   it("does not let a saved note be cleared to blank", () => {
     const composer = noteComposer({ draft: "", saved, ...idle });
     expect(composer.canSave).toBe(false);
