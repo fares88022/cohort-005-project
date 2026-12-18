@@ -6,13 +6,9 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Textarea } from "~/components/ui/textarea";
 import { cn, formatRelativeTime } from "~/lib/utils";
 import { noteComposer } from "~/modules/lesson-note";
-import type { NoteComposerStatus } from "~/modules/lesson-note";
+import type { NoteComposerStatus, SavedNote } from "~/modules/lesson-note";
 
-export function LessonNote({
-  note,
-}: {
-  note: { body: string; updatedAt: string } | null;
-}) {
+export function LessonNote({ note }: { note: SavedNote | null }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
   const composer = noteComposer({

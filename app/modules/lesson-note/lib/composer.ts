@@ -1,10 +1,13 @@
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
+/** The Student's note as last saved. */
+export type SavedNote = { body: string; updatedAt: string };
+
 export type NoteComposerInput = {
   /** What is in the textarea now. */
   draft: string;
   /** The note as last saved, or null when the Student has none. */
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   /** The error from the last save attempt, if it failed. */
   error: string | undefined;
   saving: boolean;
