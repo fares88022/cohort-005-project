@@ -1,5 +1,6 @@
 export {
   getQuizByLessonId,
+  getQuizForLesson,
   getQuizWithQuestions,
   getBestAttempt,
   calculateGrade,
