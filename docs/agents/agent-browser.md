@@ -12,6 +12,8 @@ npm install -g agent-browser
 agent-browser install
 ```
 
+The factory workflows run this before the agent starts.
+
 ## Asking your own question
 
 Start the app with `npm run dev` first. The examples below use
@@ -51,6 +53,27 @@ change you are reporting on trust.
 
 Screenshots are PR evidence: a before and an after for a change that shows in
 the UI.
+
+## Test users
+
+`npm run db:seed` is deterministic, so these ids hold on every fresh seed.
+Become one by posting to the route the DevUI panel uses, from inside the page
+so the cookie sticks:
+
+```bash
+agent-browser open http://localhost:5173/
+agent-browser eval "fetch('/api/switch-user', {method: 'POST', body: new URLSearchParams({userId: '25'})}).then(r => r.status)"
+```
+
+| Who                                           | `userId` | Where to look                                                                          |
+| --------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
+| Admin, Alex Rivera                            | 1        | `/admin/*`                                                                             |
+| Instructor, Sarah Chen                        | 2        | teaches `introduction-to-typescript` and `design-systems-with-tailwind`                |
+| Enrolled Student, Emma Wilson                 | 5        | `/courses/introduction-to-typescript/lessons/3` has quiz 1; lesson 8 has quiz 2        |
+| Enrolled Student, Hana Kim                    | 25       | `/courses/design-systems-with-tailwind/lessons/40`, a full lesson, with the notes card |
+| Student with no enrollments, Bossy McBossface | 10       | any lesson shows the locked view                                                       |
+
+Every seeded user, course and lesson is in `scripts/seed.ts`.
 
 ## Two things that will bite you
 
