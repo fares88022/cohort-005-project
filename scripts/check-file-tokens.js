@@ -17,9 +17,14 @@ const IGNORED = [
 
 const isBinary = (contents) => contents.subarray(0, 8000).includes(0);
 
+// lint-staged passes absolute paths; on Windows both they and the cwd use
+// backslashes, so normalise both before stripping the cwd.
+const toPosix = (file) => file.replaceAll("\\", "/");
+const root = `${toPosix(process.cwd())}/`;
+
 const oversized = process.argv
   .slice(2)
-  .map((file) => file.replaceAll("\\", "/").replace(`${process.cwd()}/`, ""))
+  .map((file) => toPosix(file).replace(root, ""))
   .filter((file) => !IGNORED.some((pattern) => pattern.test(file)))
   .map((file) => ({ file, contents: readFileSync(file) }))
   .filter(({ contents }) => !isBinary(contents))
@@ -44,6 +49,12 @@ How to split:
 - Route modules (app/routes/*): keep the loader, action, and page component in
   the route file. Move the business logic into a module in app/modules/ and
   sub-components into their own files in app/components/.
+- Split by feature, one deep module per feature: a lot of behaviour behind a
+  small interface, with tests through its entry point. An entry point that
+  re-exports one lib/ file each is a shallow module, and the review flags it.
+- Moved code keeps its lint limits. The pre-commit hook rejects a new entry in
+  an .oxlintrc.json exemption list, so a moved function over a limit is split
+  as it moves.
 - Logic that is already in a module (app/modules/<name>/): split it into more
   files under lib/. Keep the entry points (index.ts, index.server.ts) small. Do
   not add a barrel file. See app/modules/README.md.

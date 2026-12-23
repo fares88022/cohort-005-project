@@ -20,6 +20,15 @@ a type and you do not check it again. Coerce numbers through the schema, not
 `Number()`: `Number("")` is `0`, and an empty `lessonId` once opened lesson 0
 for every learner.
 
+## The client reuses the server's rules
+
+A client-side check that mirrors server validation (a Save button that
+disables, a character counter) imports the server's schema or normaliser, or a
+function both sides share. It does not restate the rules. A restated rule
+drifts: the notes composer compared the raw draft while the server stored
+`body.trim()`, so a note saved with a trailing newline showed "Unsaved
+changes" forever.
+
 ## Check permission in the action, not only the loader
 
 A loader guard does not protect an action. They are separate requests. For a
@@ -41,10 +50,6 @@ instructor analytics route only; apply it to every other module by hand. See
 Test setup calls the module's own functions. When the function you need does
 not exist, add it to the module rather than inserting rows directly, so a
 change to how the module stores its data leaves its tests alone.
-
-## Keep files under 5000 tokens
-
-Keep every file under 5000 tokens.
 
 ## Wrap related writes in a transaction
 

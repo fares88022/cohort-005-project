@@ -68,10 +68,13 @@ module.exports = {
     {
       name: "no-circular",
       comment:
-        "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages.",
+        "No dependency cycles. Scope to `^${R}/` if you want to allow cycles outside packages. A cycle with a type-only edge in it is erased at build, so it does not count: an adapter imports its port's types while the port loads the adapter.",
       severity: "error",
       from: {},
-      to: { circular: true },
+      to: {
+        circular: true,
+        viaOnly: { dependencyTypesNot: ["type-only"] },
+      },
     },
 
     // --- Layering (optional, off by default) ----------------------------------
@@ -104,9 +107,20 @@ module.exports = {
         path: ["^app/db/index\\.ts$", "^node_modules/better-sqlite3/"],
       },
     },
+    {
+      name: "components-no-route-types",
+      comment:
+        "A route's generated types (`./+types/*`) belong to that route. A component that imports them depends on the route that renders it. Give the component its own props type, and let the route pass its loader data in.",
+      severity: "error",
+      from: { path: "^app/components/" },
+      to: { path: "(^|/)\\+types/" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    // Type-only imports count: a component that imports a route's types
+    // depends on that route, even though the import is erased at build.
+    tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
